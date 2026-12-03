@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a2b">
+  <meta name="description" content="A live, beautifully simple weather dashboard.">
+  <title>Atmos — Weather, at a glance</title>
+  <link rel="preconnect" href="https://api.open-meteo.com">
+  <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="weather-wash" aria-hidden="true"></div>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Atmos home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>atmos<span class="brand-period">.</span></span>
+      </a>
+      <form class="search-wrap" id="search-form" role="search" autocomplete="off">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <label class="sr-only" for="city-search">Search for a city</label>
+        <input id="city-search" type="search" placeholder="Search any city..." aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
+        <button class="search-submit" type="submit" aria-label="Search">↵</button>
+        <ul class="suggestions" id="suggestions" role="listbox" hidden></ul>
+      </form>
+      <div class="toolbar">
+        <button class="icon-button location-button" id="location-button" type="button" aria-label="Use my current location" title="Use my location">◎</button>
+        <button class="unit-switch" id="unit-button" type="button" aria-label="Switch to Fahrenheit">°C <span>/</span> °F</button>
+        <button class="icon-button theme-button" id="theme-button" type="button" aria-label="Switch to light mode" title="Switch appearance">☼</button>
+      </div>
+    </header>
+
+    <div class="status-banner" id="status-banner" role="status" hidden></div>
+    <div class="offline-banner" id="offline-banner" role="status" hidden>You’re offline. Weather data may be out of date.</div>
+
+    <section class="dashboard" id="dashboard" aria-live="polite" aria-busy="true">
+      <section class="hero glass-card" id="hero-card" aria-label="Current weather">
+        <div class="hero-topline">
+          <div class="location-heading">
+            <p class="eyebrow">CURRENT WEATHER</p>
+            <h1 id="city-name">Finding your weather<span class="loading-dot">…</span></h1>
+            <p class="local-time" id="local-time">—</p>
+          </div>
+          <button class="favorite-button" id="favorite-button" type="button" aria-label="Add city to favourites" title="Add to favourites">☆</button>
+        </div>
+        <div class="hero-weather">
+          <div class="temperature-block">
+            <div class="temperature" id="temperature">--<span>°</span></div>
+            <div class="condition" id="condition">Loading forecast…</div>
+          </div>
+          <div class="weather-illustration" id="weather-icon" aria-hidden="true">☁</div>
+        </div>
+        <div class="hero-summary">
+          <div><span class="summary-label">Feels like</span><strong id="feels-like">—</strong></div>
+          <div><span class="summary-label">Today</span><strong><span id="temp-low">—</span><span class="summary-separator"> / </span><span id="temp-high">—</span></strong></div>
+          <div><span class="summary-label">Sunrise · Sunset</span><strong><span id="sunrise">—</span><span class="summary-separator"> · </span><span id="sunset">—</span></strong></div>
+        </div>
+        <p class="updated-label">Updated <span id="last-updated">—</span></p>
+      </section>
+
+      <section class="conditions-grid" aria-label="Weather conditions">
+        <article class="metric-card glass-card">
+          <div class="metric-top"><span class="metric-icon humidity-icon" aria-hidden="true">≈</span><span class="metric-label">Humidity</span></div>
+          <strong class="metric-value" id="humidity">—</strong>
+          <span class="metric-note">Relative humidity</span>
+        </article>
+        <article class="metric-card glass-card">
+          <div class="metric-top"><span class="metric-icon wind-icon" aria-hidden="true">↗</span><span class="metric-label">Wind</span></div>
+          <strong class="metric-value" id="wind">—</strong>
+          <span class="metric-note" id="wind-direction">—</span>
+        </article>
+        <article class="metric-card glass-card">
+          <div class="metric-top"><span class="metric-icon pressure-icon" aria-hidden="true">◉</span><span class="metric-label">Pressure</span></div>
+          <strong class="metric-value" id="pressure">—</strong>
+          <span class="metric-note">Atmospheric pressure</span>
+        </article>
+        <article class="metric-card glass-card">
+          <div class="metric-top"><span class="metric-icon visibility-icon" aria-hidden="true">◉</span><span class="metric-label">Visibility</span></div>
+          <strong class="metric-value" id="visibility">—</strong>
+          <span class="metric-note">Viewing distance</span>
+        </article>
+        <article class="metric-card glass-card">
+          <div class="metric-top"><span class="metric-icon uv-icon" aria-hidden="true">☼</span><span class="metric-label">UV index</span></div>
+          <strong class="metric-value" id="uv-index">—</strong>
+          <span class="metric-note" id="uv-note">Today’s peak</span>
+        </article>
+        <article class="metric-card glass-card">
+          <div class="metric-top"><span class="metric-icon rain-icon" aria-hidden="true">⌁</span><span class="metric-label">Precipitation</span></div>
+          <strong class="metric-value" id="precipitation">—</strong>
+          <span class="metric-note">Chance of rain</span>
+        </article>
+      </section>
+
+      <section class="forecast-section glass-card" aria-labelledby="hourly-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR DAY, HOUR BY HOUR</p><h2 id="hourly-title">Next 24 hours</h2></div>
+          <span class="section-note">Local time</span>
+        </div>
+        <div class="hourly-list" id="hourly-forecast" aria-label="Hourly forecast"></div>
+      </section>
+
+      <section class="forecast-section week-section glass-card" aria-labelledby="weekly-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">LOOK AHEAD</p><h2 id="weekly-title">7-day forecast</h2></div>
+          <span class="section-note">High / low</span>
+        </div>
+        <div class="weekly-list" id="weekly-forecast" aria-label="7-day forecast"></div>
+      </section>
+
+      <section class="favorites-section glass-card" aria-labelledby="favorites-title">
+        <div class="section-heading favorites-heading">
+          <div><p class="eyebrow">YOUR SHORTLIST</p><h2 id="favorites-title">Favourite places</h2></div>
+          <span class="favorite-count" id="favorite-count">0 saved</span>
+        </div>
+        <div class="favorites-list" id="favorites-list"></div>
+        <p class="favorites-empty" id="favorites-empty">Save a city with the ☆ in the current weather card.</p>
+      </section>
+    </section>
+    <footer class="footer"><span>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></span><span>Made for wherever you are.</span></footer>
+  </main>
+</body>
+</html>
