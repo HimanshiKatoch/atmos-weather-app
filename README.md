@@ -4,7 +4,7 @@ A responsive weather dashboard built with plain HTML, CSS, and JavaScript. It us
 
 ## Live website
 
-Open [Atmos Weather Dashboard](https://himanshikatoch.github.io/atmos-weather-app/). The site is deployed to GitHub Pages from the `main` branch.
+The public URL will be [Atmos Weather Dashboard](https://himanshikatoch.github.io/atmos-weather-app/) after GitHub Pages is enabled for this repository. In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**, then re-run the deployment workflow.
 
 ## Run locally
 
